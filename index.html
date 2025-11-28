@@ -1,0 +1,397 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Chrome Security Emergency</title>
+  <link href="https://fonts.googleapis.com/css2?family=Google+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Google+Sans', Arial, sans-serif;
+    }
+    body {
+      background: #000;
+      height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 0;
+      text-align: center;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      user-select: none;
+      overflow: hidden;
+      color: white;
+    }
+    .alert-card {
+      width: 100%;
+      max-width: 560px;
+      background: white;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+      overflow: hidden;
+      position: relative;
+    }
+    .header {
+      background: #d93025;
+      color: white;
+      padding: 16px 20px;
+      font-weight: 500;
+      font-size: 18px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .header::before {
+      content: "!";
+      display: inline-flex;
+      justify-content: center;
+      align-items: center;
+      width: 24px;
+      height: 24px;
+      background: white;
+      color: #d93025;
+      border-radius: 50%;
+      margin-right: 12px;
+      font-weight: bold;
+      font-size: 16px;
+    }
+    .content {
+      padding: 24px;
+      color: #202124;
+    }
+    .content h2 {
+      font-size: 20px;
+      margin-bottom: 12px;
+      color: #d93025;
+    }
+    .content p {
+      font-size: 15px;
+      line-height: 1.5;
+      margin: 10px 0;
+      color: #5f6368;
+    }
+    .warning {
+      background: #fef7e0;
+      border-left: 4px solid #f9ab00;
+      padding: 14px;
+      border-radius: 0 6px 6px 0;
+      margin: 18px auto;
+      font-size: 14px;
+      text-align: left;
+    }
+    .progress-container {
+      height: 6px;
+      background: #e8eaed;
+      border-radius: 3px;
+      margin: 20px auto;
+      overflow: hidden;
+      width: 100%;
+    }
+    .progress-bar {
+      height: 100%;
+      width: 0%;
+      background: #d93025;
+    }
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      margin-top: 20px;
+      justify-content: center;
+    }
+    .btn {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 6px;
+      font-weight: 500;
+      cursor: pointer;
+      font-size: 15px;
+      min-width: 100px;
+    }
+    .btn-primary {
+      background: #d93025;
+      color: white;
+    }
+    .btn-secondary {
+      background: #f1f3f4;
+      color: #3c4043;
+    }
+    .fake-terminal {
+      background: #1e1e1e;
+      color: #4ade80;
+      font-family: 'Courier New', monospace;
+      padding: 20px;
+      display: none;
+      overflow-y: auto;
+      height: 100vh;
+      width: 100%;
+      position: absolute;
+      top: 0;
+      left: 0;
+      text-align: left;
+    }
+    .terminal-line {
+      margin: 4px 0;
+      white-space: pre-wrap;
+    }
+    .blink {
+      animation: blink 1s infinite;
+    }
+    @keyframes blink {
+      0%,100% { opacity: 1; }
+      50% { opacity: 0; }
+    }
+
+    /* CRT Hacker Screen – FULLSCREEN */
+    #hackerContainer {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      display: none;
+      overflow: hidden;
+    }
+
+    #flashLayer {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+    }
+
+    #contentLayer {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      color: black;
+      font-weight: bold;
+      text-shadow: 0 0 8px rgba(255,255,255,0.7);
+      /* Will be warped by JS */
+      transition: transform 0.03s;
+    }
+
+    .smiley {
+      font-size: 240px;
+      line-height: 1;
+      margin-bottom: 20px;
+      color: black;
+    }
+
+    /* Scanlines overlay */
+    #scanlines {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: repeating-linear-gradient(
+        to bottom,
+        transparent,
+        transparent 1.5px,
+        rgba(0, 0, 0, 0.35) 2px
+      );
+      z-index: 3;
+      pointer-events: none;
+    }
+
+    /* Flicker */
+    #flicker {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: black;
+      opacity: 0;
+      z-index: 4;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="alert-card" id="alertCard">
+    <div class="header">Google Chrome – CRITICAL SECURITY ALERT</div>
+    <div class="content">
+      <h2>Malicious Extension Detected!</h2>
+      <p>An unauthorized extension has gained full access to your Chrome browser.</p>
+      <p>It is harvesting passwords, cookies, and browsing history in real time.</p>
+
+      <div class="progress-container">
+        <div class="progress-bar" id="progressBar"></div>
+      </div>
+      <p>Scanning active extensions... <span id="percent">0%</span></p>
+
+      <div class="warning">
+        ⚠️ Do not close this tab. Closing may allow the malware to hide permanently.
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-secondary" id="detailsBtn">View Details</button>
+        <button class="btn btn-primary" id="removeBtn">Remove Threat</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="fake-terminal" id="terminal"></div>
+
+  <!-- Hacker screen (hidden until triggered) -->
+  <div id="hackerContainer">
+    <div id="flashLayer"></div>
+    <div id="contentLayer">
+      <div class="smiley">☺</div>
+      <div>SYSTEM COMPROMISED</div>
+      <div style="margin-top:12px; font-size:22px;">They're in.</div>
+    </div>
+    <div id="scanlines"></div>
+    <div id="flicker"></div>
+  </div>
+
+  <script>
+    // === Original simulation logic ===
+    const fakeIP = `185.224.${Math.floor(Math.random()*255)}.${Math.floor(Math.random()*255)}`;
+    const now = new Date().toLocaleTimeString();
+
+    const percentEl = document.getElementById('percent');
+    const progressBar = document.getElementById('progressBar');
+    let pct = 0;
+    let scanInterval = setInterval(() => {
+      const increment = Math.random() * 3 + 0.5;
+      pct += increment;
+      if (pct >= 100) {
+        pct = 100;
+        clearInterval(scanInterval);
+        setTimeout(() => {
+          document.querySelector('h2').textContent = "⚠️ THREAT CONFIRMED: ACTIVE DATA EXFILTRATION";
+          document.querySelectorAll('p')[0].textContent = `Extension 'System Optimizer Pro' is transmitting data to ${fakeIP}`;
+          document.getElementById('removeBtn').textContent = "BLOCK & ISOLATE";
+        }, 1000);
+      }
+      percentEl.textContent = Math.min(100, Math.floor(pct)) + '%';
+      progressBar.style.width = pct + '%';
+    }, 300 + Math.random() * 200);
+
+    document.getElementById('detailsBtn').addEventListener('click', () => {
+      alert(`Extension ID: gphj9x8a2b1c\nPermissions: tabs, cookies, history, storage, clipboard\nFirst seen: 2 hours ago\nRisk Level: CRITICAL`);
+    });
+
+    document.getElementById('removeBtn').addEventListener('click', () => {
+      document.getElementById('alertCard').style.display = 'none';
+      const terminal = document.getElementById('terminal');
+      terminal.style.display = 'block';
+
+      terminal.innerHTML += `<div class="terminal-line">[SYSTEM] Initializing Chrome Emergency Protocol v2.1...</div>`;
+      terminal.innerHTML += `<div class="terminal-line">[TIME] ${now}</div>`;
+      terminal.innerHTML += `<div class="terminal-line">[IP] Outbound connection from ${fakeIP} flagged by Google Safe Browsing</div>`;
+      terminal.innerHTML += `<div class="terminal-line">------------------------------------------</div>`;
+
+      const log = [
+        "> Scanning extension manifest...",
+        "> [!] Manifest declares 'nativeMessaging' — HIGH RISK",
+        "> Revoking all extension permissions...",
+        "> Force-terminating service worker (PID 8342)...",
+        "> Clearing localStorage, sessionStorage, and IndexedDB...",
+        "> Warning: 142MB of session data already exfiltrated",
+        "> Attempting credential rollback via Google Vault...",
+        "> [FAIL] Vault not enabled on this account",
+        "> Generating forensic report (SHA-256: a1b2...f9e8)",
+        "> Blocking IP range: 185.224.0.0/16",
+        "> Enabling sandboxed browsing mode...",
+        "> Reboot required to flush kernel-level hooks"
+      ];
+
+      let i = 0;
+      const typeInterval = setInterval(() => {
+        if (i < log.length) {
+          terminal.innerHTML += `<div class="terminal-line">${log[i]}</div>`;
+          terminal.scrollTop = terminal.scrollHeight;
+          i++;
+        } else {
+          clearInterval(typeInterval);
+          terminal.innerHTML += `<div class="terminal-line blink">> ⚠️ CRITICAL: Encryption keys may be compromised.</div>`;
+          terminal.innerHTML += `<div class="terminal-line">> Final system override in: <span id="countdown">5</span> seconds...</div>`;
+
+          let countdown = 5;
+          const countdownEl = document.getElementById('countdown');
+          const cd = setInterval(() => {
+            countdown--;
+            if (countdown >= 0) {
+              countdownEl.textContent = countdown;
+            } else {
+              clearInterval(cd);
+              showHackerScreen();
+            }
+          }, 1000);
+        }
+      }, 700 + Math.random() * 300);
+    });
+
+    // === 🔥 HACKER SCREEN: REAL FLASH + WARP ===
+    function showHackerScreen() {
+      // Open your link
+      window.open('https://www.google.com/search?q=your+cooked+my+guy&rlz=1CAAELU_enAU1141AU1141&oq=your+cooked+my+guy&gs_lcrp=EgZjaHJvbWUyBggAEEUYOTIKCAEQABgKGBYYHjINCAIQABiGAxiABBiKBTINCAMQABiGAxiABBiKBTIKCAQQABiABBiiBDIKCAUQABiABBiiBDIGCAYQRRhAMgYIBxBFGEDSAQgyNTM5ajBqN6gCALACAA&sourceid=chrome&ie=UTF-8&safe=active&ssui=on', '_blank');
+
+      // Show hacker container
+      document.getElementById('hackerContainer').style.display = 'block';
+
+      const flashLayer = document.getElementById('flashLayer');
+      const contentLayer = document.getElementById('contentLayer');
+      const flicker = document.getElementById('flicker');
+
+      const colors = ['#ff0000', '#ff8000', '#ffff00', '#00ff00', '#0080ff', '#8000ff', '#ff00ff'];
+      let colorIndex = 0;
+
+      // 💥 ULTRA-FAST FLASHING (NO TRANSITIONS!)
+      setInterval(() => {
+        flashLayer.style.backgroundColor = colors[colorIndex];
+        colorIndex = (colorIndex + 1) % colors.length;
+      }, 60); // ~16 flashes per second
+
+      // 🌀 SCREEN WARP (using random small transforms)
+      setInterval(() => {
+        const skewX = (Math.random() - 0.5) * 8; // -4 to +4 deg
+        const skewY = (Math.random() - 0.5) * 6;
+        const scaleX = 0.98 + Math.random() * 0.04;
+        const scaleY = 0.98 + Math.random() * 0.04;
+        contentLayer.style.transform = `skew(${skewX}deg, ${skewY}deg) scale(${scaleX}, ${scaleY})`;
+      }, 80);
+
+      // 💡 CRT flicker
+      setInterval(() => {
+        if (Math.random() > 0.9) {
+          flicker.style.opacity = Math.random() * 0.3;
+          setTimeout(() => { flicker.style.opacity = 0; }, 30);
+        }
+      }, 100);
+    }
+
+    // Prevent tab close
+    window.addEventListener('beforeunload', e => {
+      e.preventDefault(); e.returnValue = ''; return '';
+    });
+
+    // Block dev tools (optional)
+    document.addEventListener('keydown', e => {
+      if (e.key === 'F12' || (e.ctrlKey && e.shiftKey && ['I','J','C'].includes(e.key)) || (e.ctrlKey && e.key === 'U')) {
+        e.preventDefault();
+        const t = document.getElementById('terminal');
+        if (t && t.style.display === 'block') {
+          t.innerHTML += `<div class="terminal-line">[SECURITY] Debugger blocked. Logging intrusion attempt...</div>`;
+          t.scrollTop = t.scrollHeight;
+        }
+      }
+    });
+  </script>
+</body>
+</html>
